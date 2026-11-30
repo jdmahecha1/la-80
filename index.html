@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#05070b" />
+    <title>La 80</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="La 80: terror corto en primera persona. Tu primera noche cubriendo el turno de tu papá en una bomba de gasolina de carretera, con un cuaderno de reglas que tienes que cumplir." />
+    <meta property="og:title" content="La 80" />
+    <meta property="og:description" content="Terror corto en primera persona en una bomba de gasolina de carretera. Gratis en el navegador, para computador." />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <canvas id="escena" aria-label="Escena en primera persona"></canvas>
+
+    <div id="hud" hidden>
+      <div id="mira" aria-hidden="true"></div>
+      <p id="apuntado" hidden></p>
+      <p id="aviso" aria-live="polite"></p>
+      <div id="guia" hidden></div>
+      <div id="marcador" hidden><span class="rombo"></span><span id="marcador-dist"></span></div>
+      <p id="pista-q" hidden><span>Q</span> Cuaderno de papá</p>
+      <section id="hoja" hidden aria-label="Cuaderno de turno">
+        <p class="hoja-titulo">Turno de noche. La 80. Reglas.</p>
+        <ol id="hoja-reglas"></ol>
+        <p id="hoja-extra"></p>
+        <p id="hoja-notas-titulo" hidden>Notas</p>
+        <ul id="hoja-notas"></ul>
+        <p class="hoja-pie">Q para cerrar</p>
+      </section>
+      <div id="tarea" hidden><span class="etq">Tarea</span><span id="tarea-texto"></span></div>
+      <div id="opciones" hidden role="group" aria-label="Decisiones"></div>
+      <div id="subtitulo" hidden aria-live="polite">
+        <span id="sub-quien"></span>
+        <p id="sub-texto"></p>
+      </div>
+    </div>
+
+    <section id="galeria" hidden>
+      <div class="caja">
+        <h2>Finales</h2>
+        <ol id="lista-finales"></ol>
+        <button id="btn-cerrar-galeria" type="button" class="secundario">Volver</button>
+      </div>
+    </section>
+
+    <section id="pausa" hidden>
+      <div class="caja">
+        <h2>Pausa</h2>
+        <p>Haz clic para seguir el turno.</p>
+        <p class="nota">Mouse: mirar. W A S D: caminar. E o clic: usar. Espacio: pasar el diálogo. 1 a 4: elegir. Q: cuaderno.</p>
+      </div>
+    </section>
+
+    <section id="telon" hidden>
+      <div id="final-caja">
+        <p class="sobre">La 80</p>
+        <h2 id="final-titulo"></h2>
+        <p id="final-resumen"></p>
+        <p id="final-vistos"></p>
+        <button id="btn-otra" type="button">Volver a hacer el turno</button>
+      </div>
+    </section>
+
+    <section id="inicio">
+      <div class="caja">
+        <p class="sobre">Kilómetro 80, 10:00 p. m.</p>
+        <h1>La 80</h1>
+        <p class="bajada">Es tu primera noche cubriendo el turno de tu papá en la bomba del kilómetro 80. Él te dejó un cuaderno con reglas. Cúmplelas.</p>
+        <dl id="controles">
+          <dt>Mouse</dt><dd>Mirar</dd>
+          <dt>W A S D</dt><dd>Caminar</dd>
+          <dt>E o clic</dt><dd>Usar lo que tienes en la mira</dd>
+          <dt>Espacio</dt><dd>Pasar el diálogo</dd>
+          <dt>1 2 3 4</dt><dd>Elegir qué decir o hacer</dd>
+          <dt>Q</dt><dd>Releer el cuaderno de papá</dd>
+          <dt>Esc</dt><dd>Pausa</dd>
+        </dl>
+        <p class="nota">Arriba a la izquierda siempre está tu tarea, y un rombo amarillo te señala dónde hacerla. Mejor con audífonos.</p>
+        <div class="botones">
+          <button id="btn-empezar" type="button">Empezar el turno</button>
+          <button id="btn-finales" type="button" class="secundario">Finales</button>
+        </div>
+        <p id="version"></p>
+        <p id="solo-pc" hidden>Este juego se juega en computador, con mouse y teclado. Abre este mismo enlace desde un PC.</p>
+      </div>
+    </section>
+
+    <noscript>Este juego necesita JavaScript para funcionar.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

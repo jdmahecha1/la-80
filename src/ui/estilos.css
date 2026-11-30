@@ -1,0 +1,619 @@
+:root {
+  --fondo: #05070b;
+  --texto: #e6e1d3;
+  --tenue: #8f96a3;
+  --acento: #e8d27a;
+  --maquina: 'Special Elite', ui-monospace, monospace;
+  --lectura: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--fondo);
+  color: var(--texto);
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: var(--lectura);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#escena {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* ── HUD ─────────────────────────────────────────── */
+#mira {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: rgba(230, 225, 211, 0.7);
+  pointer-events: none;
+  transition: transform 0.12s;
+}
+
+#mira.sobre {
+  transform: scale(2);
+  background: var(--acento);
+}
+
+#apuntado {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 22px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--maquina);
+  font-size: 15px;
+  color: var(--texto);
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#aviso {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 32px));
+  margin: 0;
+  text-align: center;
+  font-size: clamp(16px, 2vw, 19px);
+  line-height: 1.5;
+  text-shadow: 0 1px 3px #000;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+#aviso.visible {
+  opacity: 1;
+}
+
+/* ── Inicio ─────────────────────────────────────── */
+#inicio {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 24px clamp(16px, 8vw, 110px);
+  background: linear-gradient(90deg, rgba(5, 7, 11, 0.95), rgba(5, 7, 11, 0.6) 55%, rgba(5, 7, 11, 0.2));
+}
+
+.caja {
+  max-width: 460px;
+}
+
+.sobre {
+  font-family: var(--maquina);
+  color: var(--acento);
+  margin: 0 0 10px;
+}
+
+h1 {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: clamp(40px, 7vw, 72px);
+  line-height: 1;
+  margin: 0 0 18px;
+}
+
+#ayuda {
+  color: var(--tenue);
+  line-height: 1.55;
+  margin: 0 0 26px;
+}
+
+#btn-empezar {
+  font-family: var(--maquina);
+  font-size: 18px;
+  padding: 12px 26px;
+  border-radius: 2px;
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: #14110a;
+}
+
+#btn-empezar:active {
+  transform: translateY(1px);
+}
+
+#solo-pc {
+  font-family: var(--maquina);
+  color: var(--acento);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── Tarea, subtítulos y decisiones ─────────────── */
+#tarea {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  max-width: min(420px, 60vw);
+  display: grid;
+  gap: 4px;
+  font-family: var(--maquina);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+#tarea .etq {
+  color: var(--acento);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#tarea-texto {
+  font-size: 17px;
+  color: var(--texto);
+}
+
+#subtitulo {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 48px));
+  padding: 12px 18px 14px;
+  background: rgba(3, 4, 7, 0.72);
+  border-radius: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#sub-quien {
+  display: block;
+  min-height: 1em;
+  font-family: var(--maquina);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+#sub-texto {
+  margin: 0;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.5;
+  color: var(--texto);
+}
+
+#subtitulo[data-quien='narrador'] #sub-texto {
+  font-style: italic;
+  color: #c8c2b2;
+}
+
+/* El cuaderno se ve como papel escrito a máquina. */
+#subtitulo[data-quien='cuaderno'] {
+  background: rgba(214, 200, 160, 0.94);
+}
+
+#subtitulo[data-quien='cuaderno'] #sub-quien {
+  color: #6a4a2a !important;
+}
+
+#subtitulo[data-quien='cuaderno'] #sub-texto {
+  font-family: var(--maquina);
+  color: #2a1d10;
+}
+
+#opciones {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 48px));
+  display: grid;
+  gap: 6px;
+}
+
+#opciones button {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  background: rgba(5, 7, 11, 0.85);
+  border: 1px solid rgba(230, 225, 211, 0.25);
+  border-radius: 2px;
+}
+
+#opciones button:hover {
+  border-color: var(--acento);
+}
+
+#opciones .num {
+  font-family: var(--maquina);
+  color: var(--acento);
+}
+
+/* ── Telón del final ─────────────────────────────── */
+#telon {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  opacity: 0;
+  transition: opacity 2.4s ease;
+}
+
+#telon.negro {
+  opacity: 1;
+}
+
+#final-caja {
+  max-width: 520px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+#final-caja.visible {
+  opacity: 1;
+}
+
+#final-caja h2 {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: clamp(38px, 6vw, 64px);
+  margin: 0 0 14px;
+}
+
+#final-resumen {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+#final-vistos {
+  color: var(--tenue);
+  font-family: var(--maquina);
+  margin: 0 0 26px;
+}
+
+#btn-otra {
+  font-family: var(--maquina);
+  font-size: 17px;
+  padding: 11px 22px;
+  border: 1px solid var(--acento);
+  background: transparent;
+  color: var(--acento);
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #telon,
+  #final-caja {
+    transition-duration: 0.01s;
+  }
+}
+
+/* ── Pantalla de inicio: controles ───────────────── */
+.bajada {
+  font-size: 18px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+
+#controles {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+#controles dt {
+  font-family: var(--maquina);
+  color: var(--acento);
+}
+
+#controles dd {
+  margin: 0;
+  color: var(--texto);
+}
+
+.nota {
+  color: var(--tenue);
+  line-height: 1.5;
+  margin: 0 0 22px;
+}
+
+/* ── Guía de los primeros pasos y marcador ───────── */
+#guia {
+  position: fixed;
+  left: 50%;
+  top: 26%;
+  transform: translateX(-50%);
+  font-family: var(--maquina);
+  font-size: 22px;
+  color: var(--acento);
+  text-shadow: 0 2px 4px #000;
+  pointer-events: none;
+  animation: latido 1.6s ease-in-out infinite;
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+#marcador {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+#marcador .rombo {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--acento);
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+#marcador-dist {
+  font-family: var(--maquina);
+  font-size: 12px;
+  color: var(--acento);
+  text-shadow: 0 1px 2px #000;
+}
+
+#marcador.borde .rombo {
+  background: var(--acento);
+}
+
+#subtitulo.listo::after {
+  content: 'Espacio';
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  font-family: var(--maquina);
+  font-size: 11px;
+  color: var(--tenue);
+}
+
+.guia-opciones {
+  margin: 0 0 2px;
+  text-align: center;
+  font-family: var(--maquina);
+  font-size: 13px;
+  color: var(--acento);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ── Pausa ───────────────────────────────────────── */
+#pausa {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 4, 7, 0.78);
+  cursor: pointer;
+  text-align: center;
+}
+
+#pausa h2 {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: 44px;
+  margin: 0 0 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #guia {
+    animation: none;
+  }
+}
+
+/* ── Cuaderno con la Q ───────────────────────────── */
+#pista-q {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  margin: 0;
+  font-family: var(--maquina);
+  font-size: 14px;
+  color: var(--tenue);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+#pista-q span {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  margin-right: 6px;
+  border: 1px solid var(--acento);
+  color: var(--acento);
+  text-align: center;
+}
+
+#hoja {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-1.2deg);
+  width: min(560px, calc(100vw - 48px));
+  max-height: 78vh;
+  overflow-y: auto;
+  padding: 26px 30px 18px;
+  background: #d8cba4;
+  background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(70, 90, 140, 0.25) 27px 28px);
+  color: #2a1d10;
+  font-family: var(--maquina);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+  border-radius: 2px;
+}
+
+.hoja-titulo {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+#hoja-lista {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.hoja-pie {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: #6a4a2a;
+  text-align: right;
+}
+
+/* ── Inicio: botones y galería ───────────────────── */
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button.secundario {
+  font-family: var(--maquina);
+  font-size: 16px;
+  padding: 11px 20px;
+  border: 1px solid rgba(230, 225, 211, 0.4);
+  background: transparent;
+  border-radius: 2px;
+}
+
+button.secundario:hover {
+  border-color: var(--acento);
+}
+
+#galeria {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 4, 7, 0.94);
+}
+
+#galeria h2 {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: 40px;
+  margin: 0 0 16px;
+}
+
+#lista-finales {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+}
+
+#lista-finales li {
+  border-top: 1px solid rgba(230, 225, 211, 0.15);
+  padding-top: 10px;
+}
+
+#lista-finales strong {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--tenue);
+}
+
+#lista-finales li.visto strong {
+  color: var(--acento);
+}
+
+#lista-finales p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+#hoja-reglas {
+  margin: 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+#hoja-extra {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-style: italic;
+}
+
+#hoja-notas-titulo {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  color: #6a4a2a;
+  border-top: 1px dashed rgba(106, 74, 42, 0.5);
+  padding-top: 10px;
+}
+
+#hoja-notas {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #3a2a18;
+}
+
+/* Durante el screamer no se ve nada más que la cara. */
+body.screamer #hud,
+body.screamer #subtitulo {
+  visibility: hidden;
+}
+
+#version {
+  margin: 22px 0 0;
+  font-family: var(--maquina);
+  font-size: 12px;
+  color: var(--tenue);
+}
