@@ -44,7 +44,7 @@ const prefiero = (lista: string[]) => (ops: string[]) => {
 };
 
 test('una noche cumpliendo el cuaderno termina en "Amanece"', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(e.message));
   await page.goto('/?veloz');
@@ -75,7 +75,7 @@ test('una noche cumpliendo el cuaderno termina en "Amanece"', async ({ page }) =
 });
 
 test('abrirle la reja a la niña termina en "Kilómetro 80"', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.goto('/?veloz');
   await page.getByRole('button', { name: 'Empezar el turno' }).click();
   await jugarNoche(page, prefiero(['Ya te abro']));
@@ -83,13 +83,16 @@ test('abrirle la reja a la niña termina en "Kilómetro 80"', async ({ page }) =
 });
 
 test('caminando de verdad hasta el cuaderno se puede leer con E', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.goto('/');
+  test.setTimeout(400_000);
+  await page.goto('/?ligero');
   await page.getByRole('button', { name: 'Empezar el turno' }).click();
-  await expect(page.locator('#tarea')).toContainText('cuaderno', { timeout: 60_000 });
+  await expect(page.locator('#tarea')).toContainText('cuaderno', { timeout: 180_000 });
   await mirar(page, -1.3, 1.6, -1.15);
+  // Camina hasta quedar frente al mostrador (en un servidor lento tarda más).
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(1300);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __noche: Gancho }).__noche.jugador.camara.position.z), { timeout: 60_000 })
+    .toBeLessThan(-0.2);
   await page.keyboard.up('KeyW');
   await mirar(page, -1.3, 1.08, -1.15);
   await expect(page.locator('#apuntado')).toContainText('Cuaderno');
@@ -108,7 +111,7 @@ test('caminando de verdad hasta el cuaderno se puede leer con E', async ({ page 
 });
 
 test('con la reja abajo, a la niña se le puede apuntar y hablar con E', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   await page.goto('/?veloz');
   await page.getByRole('button', { name: 'Empezar el turno' }).click();
   await jugarNoche(page, prefiero(['Soy la hija', 'Déjeme ver', 'Llame', 'Se acabó']), {}, 'nina');

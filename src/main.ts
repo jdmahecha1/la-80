@@ -7,7 +7,7 @@ import { Jugador } from './escena/jugador';
 import { Retro, sombras, temblorPS1 } from './escena/retro';
 import { Sonido } from './audio/sonido';
 import { Controlador } from './juego';
-import { VELOZ } from './tiempo';
+import { LIGERO, VELOZ } from './tiempo';
 import { Interfaz } from './ui/interfaz';
 import { caraSusto } from './escena/texturas';
 import { escalar } from './tiempo';
@@ -18,13 +18,13 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const sinMouse = !window.matchMedia('(any-pointer: fine)').matches;
 
 /** Se dibuja a baja resolución y se agranda sin suavizar: píxeles grandes, estilo retro. */
-const PIXEL = 3;
+const PIXEL = LIGERO ? 5 : 3;
 
 const lienzo = $<HTMLCanvasElement>('escena');
 const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
 render.setPixelRatio(1);
 render.outputColorSpace = THREE.SRGBColorSpace;
-render.shadowMap.enabled = true;
+render.shadowMap.enabled = !LIGERO;
 render.shadowMap.type = THREE.BasicShadowMap;
 const retro = new Retro(render);
 
