@@ -83,7 +83,7 @@ button:focus-visible {
 #aviso {
   position: fixed;
   left: 50%;
-  bottom: max(28px, env(safe-area-inset-bottom));
+  top: calc(50% + 56px);
   transform: translateX(-50%);
   width: min(640px, calc(100vw - 32px));
   margin: 0;
@@ -616,4 +616,70 @@ body.screamer #subtitulo {
   font-family: var(--maquina);
   font-size: 12px;
   color: var(--tenue);
+}
+
+/* ── Opciones ────────────────────────────────────── */
+#ajustes {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(3, 4, 7, 0.94);
+}
+
+#ajustes .caja {
+  display: grid;
+  gap: 8px;
+  width: min(420px, 100%);
+}
+
+#ajustes h2 {
+  font-family: var(--maquina);
+  font-weight: 400;
+  font-size: 36px;
+  margin: 0 0 8px;
+}
+
+#ajustes label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--maquina);
+  color: var(--acento);
+  margin-top: 8px;
+}
+
+#ajustes label span {
+  color: var(--tenue);
+}
+
+#ajustes input[type='range'] {
+  width: 100%;
+  accent-color: #e8d27a;
+}
+
+#ajustes select {
+  font: inherit;
+  padding: 8px;
+  background: #0b0e14;
+  color: var(--texto);
+  border: 1px solid rgba(230, 225, 211, 0.3);
+  border-radius: 2px;
+}
+
+#aj-cerrar {
+  margin-top: 14px;
+  justify-self: start;
+  font-family: var(--maquina);
+  font-size: 16px;
+  padding: 10px 22px;
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: #14110a;
+  border-radius: 2px;
+}
+
+#pausa .secundario {
+  margin-top: 6px;
 }

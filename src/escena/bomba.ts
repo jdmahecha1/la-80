@@ -157,6 +157,9 @@ export class Bomba {
   private luzEntrada!: THREE.PointLight;
   private ambiente!: THREE.HemisphereLight;
   private hayLuz = true;
+  private radioLuz!: THREE.MeshBasicMaterial;
+  private carroOscuro?: THREE.Group;
+  private silueta?: THREE.Group;
   private titileo = 0;
 
   constructor(private readonly escena: THREE.Scene) {
@@ -337,6 +340,11 @@ export class Bomba {
     const radio = caja(0.34, 0.18, 0.14, lambert(null, 0x3a2a1e));
     radio.position.set(-2.95, 1.15, -1.3);
     g.add(radio);
+    this.usable(radio, 'radio', 'Radio');
+    this.radioLuz = new THREE.MeshBasicMaterial({ color: 0x2a0a08 });
+    const piloto = caja(0.03, 0.03, 0.02, this.radioLuz);
+    piloto.position.set(-2.85, 1.2, -1.22);
+    g.add(piloto);
 
     // Tubo de luz.
     this.tubo = new THREE.MeshBasicMaterial({ color: 0xf2f6e8 });
@@ -464,7 +472,7 @@ export class Bomba {
       const foco = caja(0.5, 0.12, 0.3, new THREE.MeshBasicMaterial({ color: 0xffb04a }));
       foco.position.set(x, 6.35, 20);
       g.add(p, brazo, foco);
-      const l = new THREE.SpotLight(0xff9a3a, 30, 16, 0.75, 0.7, 1.3);
+      const l = new THREE.SpotLight(0xff9a3a, 160, 22, 0.75, 0.6, 1.3);
       l.position.set(x, 6.3, 20);
       l.target.position.set(x, 0, 18.5);
       g.add(l, l.target);
@@ -635,6 +643,58 @@ export class Bomba {
     if (cerrada && !this.choques.includes(this.rejaChoque)) this.choques.push(this.rejaChoque);
   }
 
+  get conLuz(): boolean {
+    return this.hayLuz;
+  }
+
+  /** El piloto rojo del radio. */
+  radioPrendido(on: boolean): void {
+    this.radioLuz.color.setHex(on ? 0xff3a20 : 0x2a0a08);
+  }
+
+  /**
+   * Cosas raras de fondo, sin sustos: un carro sin luces por la vía, una
+   * silueta bajo el poste, la nevera que se apaga, el teléfono que timbra una vez.
+   */
+  async rareza(tipo: 'carro' | 'silueta' | 'nevera' | 'telefono'): Promise<void> {
+    if (tipo === 'carro') {
+      if (!this.carroOscuro) {
+        this.carroOscuro = sedan(0x16171b, null);
+        this.carroOscuro.traverse((o) => {
+          if (o instanceof THREE.SpotLight) o.intensity = 0;
+          const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+          if (m && m.type === 'MeshBasicMaterial') m.color.setHex(0x1a1a1a);
+        });
+        this.grupo.add(this.carroOscuro);
+      }
+      const c = this.carroOscuro;
+      c.visible = true;
+      c.rotation.y = 0;
+      await animar(7000, (t) => c.position.set(-70 + 140 * t, 0, VIA_Z + 1.6));
+      c.visible = false;
+    } else if (tipo === 'silueta') {
+      if (!this.silueta) {
+        this.silueta = persona({ piel: '#050505', camisa: 0x060606, pantalon: 0x060606, pelo: 0x050505, alto: 1.12, zapatos: 0x050505 }).grupo;
+        // Parada justo en el charco de luz del poste, de cara a la bomba.
+        this.silueta.position.set(-14.5, 0, 15.6);
+        this.silueta.rotation.y = Math.PI;
+        this.grupo.add(this.silueta);
+      }
+      this.silueta.visible = true;
+      await esperar(2800);
+      this.silueta.visible = false;
+    } else if (tipo === 'nevera') {
+      if (!this.hayLuz) return;
+      this.neveraMat.color.setHex(0x2a2e30);
+      await esperar(3200);
+      if (this.hayLuz) this.neveraMat.color.setHex(0xffffff);
+    } else {
+      this.timbre(true);
+      await esperar(1000);
+      this.timbre(false);
+    }
+  }
+
   /** Dónde está algo que se puede usar, para el marcador de la tarea. */
   posicionDe(id: string): THREE.Vector3 | null {
     const obj = this.usables.find((o) => (o.userData['usable'] as Usable | undefined)?.id === id);
@@ -696,7 +756,7 @@ export class Bomba {
   luz(prendida: boolean): void {
     this.hayLuz = prendida;
     for (const l of this.lucesTecho) l.intensity = prendida ? 14 : 0;
-    for (const l of this.lucesVia) l.intensity = prendida ? 30 : 0;
+    for (const l of this.lucesVia) l.intensity = prendida ? 160 : 0;
     for (const m of this.panelesTecho) m.color.setHex(prendida ? 0xf4f6ee : 0x1a1c1e);
     this.avisoMat.color.setHex(prendida ? 0xffffff : 0x202020);
     this.luzAviso.intensity = prendida ? 6 : 0;

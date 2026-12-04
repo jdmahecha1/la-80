@@ -53,6 +53,7 @@ const FRAGMENTO = `
   uniform sampler2D tDiffuse;
   uniform float uTiempo;
   uniform float uMiedo;
+  uniform float uBrillo;
   varying vec2 vUv;
 
   float bayer(vec2 p) {
@@ -73,7 +74,8 @@ const FRAGMENTO = `
     c.r = texture2D(tDiffuse, vUv + d * ab).r;
     c.g = texture2D(tDiffuse, vUv).g;
     c.b = texture2D(tDiffuse, vUv - d * ab).b;
-    c = pow(max(c, 0.0), vec3(1.0 / 2.2));
+    // El brillo del jugador aclara las sombras más que las luces.
+    c = pow(max(c, 0.0), vec3(1.0 / (2.2 * uBrillo)));
 
     // Gradación: sombras frías y verdosas, luces cálidas, negros aplastados.
     float l = dot(c, vec3(0.299, 0.587, 0.114));
@@ -112,13 +114,17 @@ export class Retro {
   constructor(private readonly render: THREE.WebGLRenderer) {
     this.destino = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
     this.material = new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: this.destino.texture }, uTiempo: { value: 0 }, uMiedo: { value: 0 } },
+      uniforms: { tDiffuse: { value: this.destino.texture }, uTiempo: { value: 0 }, uMiedo: { value: 0 }, uBrillo: { value: 1 } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: FRAGMENTO,
       depthTest: false,
       depthWrite: false,
     });
     this.escenaFinal.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material));
+  }
+
+  set brillo(v: number) {
+    this.material.uniforms['uBrillo']!.value = v;
   }
 
   tamano(w: number, h: number): void {

@@ -28,6 +28,14 @@ export class Sonido {
   private grillos = 0;
   private latido = 0;
 
+  private vol = 0.8;
+
+  /** Volumen general, de 0 a 1 (opciones). */
+  volumen(v: number): void {
+    this.vol = v;
+    if (this.ctx) this.maestro.gain.setTargetAtTime(0.9 * v, this.ctx.currentTime, 0.05);
+  }
+
   iniciar(): void {
     if (this.ctx) {
       void this.ctx.resume();
@@ -37,7 +45,7 @@ export class Sonido {
     if (!AC) return;
     this.ctx = new AC();
     this.maestro = this.ctx.createGain();
-    this.maestro.gain.value = 0.9;
+    this.maestro.gain.value = 0.9 * this.vol;
     this.maestro.connect(this.ctx.destination);
     this.ambiente();
   }
@@ -160,6 +168,101 @@ export class Sonido {
         this.nota(52, 0.16, 0.18, 'sine', 0, 180);
         this.nota(48, 0.16, 0.12, 'sine', 0.24, 180);
       }, 1050);
+  }
+
+  private radioBus?: GainNode;
+  private radioReloj = 0;
+
+  /**
+   * El radio del mostrador: un bolero de guitarra por un parlante chiquito,
+   * con estática. Suena bajito, de fondo.
+   */
+  radio(prendido: boolean): void {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    window.clearInterval(this.radioReloj);
+    if (!this.radioBus) {
+      this.radioBus = ctx.createGain();
+      const pb = ctx.createBiquadFilter();
+      pb.type = 'bandpass';
+      pb.frequency.value = 1300;
+      pb.Q.value = 0.8;
+      this.radioBus.connect(pb).connect(this.maestro);
+      // Estática.
+      const est = ctx.createBufferSource();
+      est.buffer = this.ruido(3);
+      est.loop = true;
+      const ge = ctx.createGain();
+      ge.gain.value = 0.05;
+      est.connect(ge).connect(this.radioBus);
+      est.start();
+    }
+    this.radioBus.gain.setTargetAtTime(prendido ? 0.9 : 0, this.t, 0.08);
+    if (!prendido) return;
+    // Bolero en la menor: Am, Dm, G, C, F, E, Am.
+    const acordes = [
+      [220, 261.6, 329.6],
+      [146.8, 220, 293.7],
+      [196, 246.9, 293.7],
+      [130.8, 196, 261.6],
+      [174.6, 220, 261.6],
+      [164.8, 207.7, 246.9],
+      [220, 261.6, 329.6],
+    ];
+    let k = 0;
+    const compas = () => {
+      const a = acordes[k++ % acordes.length]!;
+      a.forEach((f, i) => this.notaEn(this.radioBus!, f, 1.1, 0.12, 'triangle', i * 0.26));
+      this.notaEn(this.radioBus!, a[0]! / 2, 1.6, 0.14, 'triangle', 0);
+      this.notaEn(this.radioBus!, a[2]! * 2, 0.5, 0.05, 'sine', 0.9);
+    };
+    compas();
+    this.radioReloj = window.setInterval(compas, 1500);
+  }
+
+  /** Igual que nota(), pero hacia otro destino (el radio). */
+  private notaEn(destino: AudioNode, f: number, dur: number, vol: number, onda: OscillatorType, cuando: number): void {
+    if (!this.ctx) return;
+    const t = this.t + cuando;
+    const o = this.ctx.createOscillator();
+    o.type = onda;
+    o.frequency.value = f;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(destino);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  /** Un solo timbre del teléfono, y silencio. */
+  timbreSuelto(): void {
+    for (let i = 0; i < 16; i++) {
+      this.nota(1180, 0.045, 0.08, 'triangle', i * 0.025);
+      this.nota(1480, 0.045, 0.045, 'triangle', i * 0.025);
+    }
+  }
+
+  /** Un carro que pasa lejos por la vía. */
+  carroLejos(): void {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(40, this.t);
+    o.frequency.linearRampToValueAtTime(58, this.t + 3.5);
+    o.frequency.linearRampToValueAtTime(36, this.t + 7);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 180;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, this.t);
+    g.gain.exponentialRampToValueAtTime(0.06, this.t + 3.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, this.t + 7);
+    o.connect(f).connect(g).connect(this.maestro);
+    o.start();
+    o.stop(this.t + 7.1);
   }
 
   /** Una pisada: baldosa adentro, concreto afuera. */
@@ -285,6 +388,7 @@ export class Sonido {
   /** El grito del screamer: fuerte y de golpe. */
   screamer(): void {
     window.clearInterval(this.latido);
+    this.radio(false);
     this.golpe(0.9, 0.9, 'highpass', 900);
     this.golpe(0.5, 0.8, 'lowpass', 300);
     for (const f of [180, 191, 254, 377, 512]) this.nota(f, 1.1, 0.16, 'sawtooth', 0, 3200, f * 0.55);

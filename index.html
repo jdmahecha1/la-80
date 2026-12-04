@@ -45,10 +45,30 @@
       </div>
     </section>
 
+    <section id="ajustes" hidden aria-label="Opciones">
+      <div class="caja">
+        <h2>Opciones</h2>
+        <label for="aj-brillo">Brillo <span id="aj-brillo-valor"></span></label>
+        <input id="aj-brillo" type="range" min="0.7" max="1.8" step="0.05" />
+        <label for="aj-sensibilidad">Sensibilidad del mouse <span id="aj-sensibilidad-valor"></span></label>
+        <input id="aj-sensibilidad" type="range" min="0.4" max="2" step="0.05" />
+        <label for="aj-volumen">Volumen <span id="aj-volumen-valor"></span></label>
+        <input id="aj-volumen" type="range" min="0" max="1" step="0.05" />
+        <label for="aj-calidad">Calidad</label>
+        <select id="aj-calidad">
+          <option value="alta">Alta (con sombras)</option>
+          <option value="baja">Baja (sin sombras, para computadores lentos)</option>
+        </select>
+        <p class="nota">Si no ves nada en la oscuridad, sube el brillo.</p>
+        <button id="aj-cerrar" type="button">Listo</button>
+      </div>
+    </section>
+
     <section id="pausa" hidden>
       <div class="caja">
         <h2>Pausa</h2>
         <p>Haz clic para seguir el turno.</p>
+        <button id="btn-ajustes-pausa" type="button" class="secundario">Opciones</button>
         <p class="nota">Mouse: mirar. W A S D: caminar. E o clic: usar. Espacio: pasar el diálogo. 1 a 4: elegir. Q: cuaderno.</p>
       </div>
     </section>
@@ -81,6 +101,7 @@
         <div class="botones">
           <button id="btn-empezar" type="button">Empezar el turno</button>
           <button id="btn-finales" type="button" class="secundario">Finales</button>
+          <button id="btn-ajustes" type="button" class="secundario">Opciones</button>
         </div>
         <p id="version"></p>
         <p id="solo-pc" hidden>Este juego se juega en computador, con mouse y teclado. Abre este mismo enlace desde un PC.</p>

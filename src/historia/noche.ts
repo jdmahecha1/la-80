@@ -52,6 +52,7 @@ export const NOCHE: Historia = {
       { quien: 'wilson', texto: 'Ese cuaderno léalo. Yo llevo ocho años aquí y nunca he hecho una noche. Ni pienso.' },
       { quien: 'daniela', texto: '¿Y qué tiene el cuaderno?' },
       { quien: 'wilson', texto: 'Pregúntele a su papá cuando despierte.' },
+      { quien: 'wilson', texto: 'Y si se aburre, prenda el radio del mostrador. La noche es larga.' },
     ],
     ir: 'wilson-se-va',
   },

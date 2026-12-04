@@ -130,6 +130,24 @@ test('con la reja abajo, a la niña se le puede apuntar y hablar con E', async (
   await expect.poll(() => page.evaluate(() => (window as unknown as { __noche: Gancho }).__noche.control.tareaPendiente)).toBeNull();
 });
 
+test('las opciones se guardan y el radio del mostrador suena con su boletín', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?veloz');
+  await page.getByRole('button', { name: 'Opciones' }).click();
+  await page.locator('#aj-brillo').fill('1.5');
+  await page.locator('#aj-calidad').selectOption('baja');
+  await page.screenshot({ path: 'test-results/opciones.png' });
+  await page.getByRole('button', { name: 'Listo' }).click();
+  await page.reload();
+  await expect(page.locator('#aj-brillo')).toHaveValue('1.5');
+  await expect(page.locator('#aj-calidad')).toHaveValue('baja');
+
+  await page.getByRole('button', { name: 'Empezar el turno' }).click();
+  await page.evaluate(() => (window as unknown as { __noche: Gancho }).__noche.usar!('radio'));
+  await expect(page.locator('#aviso')).toContainText('Cordillera');
+  await page.screenshot({ path: 'test-results/radio.png' });
+});
+
 test.describe('en un celular', () => {
   const { defaultBrowserType: _, ...celular } = devices['Pixel 7']!;
   test.use(celular);

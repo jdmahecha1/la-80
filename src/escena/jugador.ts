@@ -5,7 +5,7 @@ const OJOS = 1.6;
 const RADIO = 0.3;
 const VELOCIDAD = 2.1;
 const ALCANCE = 2.1;
-const SENSIBILIDAD_MOUSE = 0.0022;
+const SENSIBILIDAD_BASE = 0.0022;
 
 /**
  * Primera persona para computador: mirar con el mouse (pointer lock), caminar
@@ -24,6 +24,8 @@ export class Jugador {
   activo = false;
   /** El objeto de la tarea actual: si está en la mira, gana aunque haya algo delante. */
   prioridad: string | null = null;
+  /** Multiplicador de la sensibilidad del mouse (opciones). */
+  sensibilidad = 1;
   /** Se llama en cada pisada, para el sonido de los pasos. */
   alPisar?: () => void;
 
@@ -57,7 +59,8 @@ export class Jugador {
     });
     document.addEventListener('mousemove', (e) => {
       if (!this.activo || document.pointerLockElement !== this.lienzo) return;
-      this.girar(e.movementX * SENSIBILIDAD_MOUSE, e.movementY * SENSIBILIDAD_MOUSE);
+      const k = SENSIBILIDAD_BASE * this.sensibilidad;
+      this.girar(e.movementX * k, e.movementY * k);
     });
   }
 

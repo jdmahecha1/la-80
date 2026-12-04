@@ -9,6 +9,7 @@ import { Sonido } from './audio/sonido';
 import { Controlador } from './juego';
 import { LIGERO, VELOZ } from './tiempo';
 import { Interfaz } from './ui/interfaz';
+import { panelAjustes } from './ui/ajustes';
 import { caraSusto } from './escena/texturas';
 import { escalar } from './tiempo';
 import { FINALES, finalesVistos } from './historia/finales';
@@ -31,7 +32,7 @@ const retro = new Retro(render);
 const escena = new THREE.Scene();
 escena.background = new THREE.Color(0x05070b);
 escena.background = new THREE.Color(0x020306);
-escena.fog = new THREE.Fog(0x020306, 4, 22);
+escena.fog = new THREE.Fog(0x020306, 6, 30);
 
 let reloj = 0;
 function avisar(texto: string): void {
@@ -39,7 +40,7 @@ function avisar(texto: string): void {
   a.textContent = texto;
   a.classList.add('visible');
   window.clearTimeout(reloj);
-  reloj = window.setTimeout(() => a.classList.remove('visible'), 2800);
+  reloj = window.setTimeout(() => a.classList.remove('visible'), Math.max(2800, texto.length * 60));
 }
 
 const bomba = new Bomba(escena);
@@ -234,6 +235,29 @@ document.addEventListener('pointerlockchange', () => {
   jugador.activo = jugando && (!suelto || VELOZ);
 });
 $('pausa').addEventListener('click', () => void lienzo.requestPointerLock?.());
+
+// Opciones: brillo, sensibilidad, volumen y calidad, aplicadas al instante.
+let calidadActual = '';
+const ajustes = panelAjustes((a) => {
+  retro.brillo = a.brillo;
+  jugador.sensibilidad = a.sensibilidad;
+  sonido.volumen(a.volumen);
+  const con = a.calidad === 'alta' && !LIGERO;
+  if (calidadActual !== a.calidad) {
+    calidadActual = a.calidad;
+    render.shadowMap.enabled = con;
+    // Los materiales se recompilan para tomar (o soltar) las sombras.
+    escena.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true;
+    });
+  }
+});
+$('btn-ajustes').addEventListener('click', () => ajustes.abrir());
+$('btn-ajustes-pausa').addEventListener('click', (e) => {
+  e.stopPropagation();
+  ajustes.abrir();
+});
 
 let antes = performance.now();
 render.setAnimationLoop((ahora) => {
